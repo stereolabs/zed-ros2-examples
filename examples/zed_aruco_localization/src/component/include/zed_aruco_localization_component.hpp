@@ -16,9 +16,9 @@
 #define ZED_ARUCO_LOC_COMPONENT_HPP_
 
 #include <rcutils/logging_macros.h>
-#include <tf2_ros/buffer.h>
-#include <tf2_ros/transform_broadcaster.h>
-#include <tf2_ros/transform_listener.h>
+#include <tf2_ros/buffer.hpp>
+#include <tf2_ros/transform_broadcaster.hpp>
+#include <tf2_ros/transform_listener.hpp>
 
 #include <atomic>
 #include <image_transport/camera_publisher.hpp>

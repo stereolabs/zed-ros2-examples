@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import math
 import os
 import yaml
 
@@ -113,24 +114,51 @@ def launch_setup(context, *args, **kwargs):
         else:
             rescale = 1.0
 
-    if resolution == 'HD2K':
-        image_width = 2208
-        image_height = 1242
-    elif resolution == 'HD1200':
-        image_width = 1280
-        image_height = 720
-    elif resolution == 'HD1080':
-        image_width = 1920
-        image_height = 1080
-    elif resolution == 'HD720':
-        image_width = 1280
-        image_height = 720
-    elif resolution == 'SVGA':
-        image_width = 960
-        image_height = 600
-    elif resolution == 'VGA':
-        image_width = 672
-        image_height = 376
+    # Size of the grabbed image for each `general.grab_resolution` value
+    image_sizes = {
+        'HD4K': (3840, 2160),
+        'QHDPLUS': (3200, 1800),
+        'HD2K': (2208, 1242),
+        'HD1536': (1920, 1536),
+        'HD1200': (1920, 1200),
+        'HD1080': (1920, 1080),
+        'HD720': (1280, 720),
+        'XVGA': (960, 768),
+        'SVGA': (960, 600),
+        'VGA': (672, 376),
+        'TXGA': (640, 512),
+    }
+
+    # Resolutions supported by each camera model, the first one is the 'AUTO' default.
+    # Same rules as the ZED node: an unsupported value falls back to 'AUTO'.
+    usb_res = ['HD720', 'HD2K', 'HD1080', 'VGA']
+    zedx_res = ['HD1200', 'HD1080', 'SVGA']
+    hdr_res = ['HD1536', 'XVGA', 'TXGA']
+    model_resolutions = {
+        'zed': usb_res, 'zedm': usb_res, 'zed2': usb_res, 'zed2i': usb_res,
+        'zedx': zedx_res, 'zedxm': zedx_res, 'zedxnano': zedx_res,
+        'virtual': zedx_res + hdr_res,
+        'zedxhdr': hdr_res, 'zedxhdrmini': hdr_res, 'zedxhdrmax': hdr_res,
+        'zedxonegs': zedx_res,
+        'zedxone4k': ['HD1200', 'HD4K', 'QHDPLUS', 'HD1080'],
+        'zedxonehdr': hdr_res,
+    }
+    camera_model_val = camera_model.perform(context)
+    supported = model_resolutions[camera_model_val]
+    if resolution != 'AUTO' and resolution not in supported:
+        warning = (f"* 'general.grab_resolution' '{resolution}' is not supported by '{camera_model_val}': "
+                   f"using 'AUTO' ({supported[0]}). Supported values: AUTO, {', '.join(supported)}")
+        actions.append(LogInfo(msg=TextSubstitution(text=warning)))
+        resolution = 'AUTO'
+    if resolution == 'AUTO':
+        resolution = supported[0]
+
+    image_width, image_height = image_sizes[resolution]
+
+    # Published image size: round half away from zero like the ZED node
+    # (std::round), Python round() would round half to even and differ by one pixel
+    pub_width = math.floor(image_width / rescale + 0.5)
+    pub_height = math.floor(image_height / rescale + 0.5)
 
     # Isaac ROS Node to convert from ZED BGRA8 image to BGR8 required by AprilTag
     isaac_converter_node = ComposableNode(
@@ -140,8 +168,8 @@ def launch_setup(context, *args, **kwargs):
         namespace=namespace_val,
         parameters=[
             {
-                'image_width': int(image_width / rescale),
-                'image_height': int(image_height / rescale),
+                'image_width': pub_width,
+                'image_height': pub_height,
                 'encoding_desired': 'bgr8',
                 'num_blocks': 40
             }

@@ -103,12 +103,25 @@ def launch_setup(context, *args, **kwargs):
 
     # ROS 2 Component Container
     container_name = 'zed_multi_container'
+    # Multi-threaded executor, one per node (isolated), as in `zed_camera.launch.py`:
+    # with a single-threaded executor, every callback group of a camera node waits
+    # for the others, so the parameter services stall while a module starts or
+    # the positional tracking restarts
     distro = os.environ['ROS_DISTRO']
     if distro == 'foxy':
         # Foxy does not support the isolated mode
         container_exec = 'component_container'
+        container_args = ['--ros-args', '--log-level', 'info']
+    elif distro >= 'lyrical':
+        # `component_container_isolated` is deprecated since Lyrical: the
+        # distributions are in alphabetical order
+        container_exec = 'component_container'
+        container_args = ['--executor-type', 'multi-threaded', '--isolated',
+                          '--ros-args', '--log-level', 'info']
     else:
         container_exec = 'component_container_isolated'
+        container_args = ['--use_multi_threaded_executor',
+                          '--ros-args', '--log-level', 'info']
 
     info = '* Starting Composable node container: /' +\
         namespace_val + '/' + container_name
@@ -119,7 +132,7 @@ def launch_setup(context, *args, **kwargs):
         namespace=namespace_val,
         package='rclcpp_components',
         executable=container_exec,
-        arguments=['--ros-args', '--log-level', 'info'],
+        arguments=container_args,
         output='screen',
     )
     actions.append(zed_container)

@@ -14,8 +14,8 @@
 
 #include "zed_aruco_localization_component.hpp"
 
-#include <tf2/LinearMath/Quaternion.h>
-#include <tf2/LinearMath/Transform.h>
+#include <tf2/LinearMath/Quaternion.hpp>
+#include <tf2/LinearMath/Transform.hpp>
 
 #include <geometry_msgs/msg/pose.hpp>
 #include <sensor_msgs/image_encodings.hpp>
