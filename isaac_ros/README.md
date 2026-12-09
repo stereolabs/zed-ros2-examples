@@ -13,6 +13,7 @@ Use the examples of the folder that matches your Isaac ROS installation.
 
 ## Isaac ROS 5
 
+- [zed_isaac_ros5_april_tag](./isaac_ros_5/zed_isaac_ros5_april_tag/): AprilTag detection with the Isaac ROS AprilTag package and the CUDA zero-copy transport.
 - [zed_isaac_ros_object_detection](./isaac_ros_5/zed_isaac_ros_object_detection/): object detection with the Isaac ROS RT-DETR and YOLOv8 models, designed for the ZED X One cameras.
 - [zed_isaac_ros_cuda_img_sub](./isaac_ros_5/zed_isaac_ros_cuda_img_sub/): subscribe to the ZED images with the CUDA zero-copy transport, with communication benchmarks.
 - [zed_isaac_ros_cuda_pc_sub](./isaac_ros_5/zed_isaac_ros_cuda_pc_sub/): subscribe to the ZED point cloud with the CUDA zero-copy transport, with communication benchmarks.

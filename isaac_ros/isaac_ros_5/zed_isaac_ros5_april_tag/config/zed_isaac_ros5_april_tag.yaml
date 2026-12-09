@@ -1,0 +1,15 @@
+# config/zed_isaac_ros5_april_tag.yaml
+# Parameters of the Isaac ROS AprilTag node
+# The `tag_family`, `size` and `backends` parameters can also be set with the launch arguments
+# `tag_family`, `tag_size` and `backends`.
+
+---
+/**:
+    ros__parameters:
+        size: 0.22 # The edge size of the tags in meters: the outer edge of the black border, without the white margin
+        max_tags: 64 # The maximum number of tags detected in an image
+        tile_size: 4 # Tile size used for adaptive thresholding, in pixels [CUDA backend only]
+        tag_family: 'tag36h11' # The tag family: 'tag36h11' with the CUDA backend. The other backends also support 'tag16h5', 'tag25h9', 'tag36h10', 'circle21h7', 'circle49h12', 'custom48h12', 'standard41h12', 'standard52h13'
+        backends: 'CUDA' # The detection backend: 'CUDA' (fastest, 'tag36h11' only), 'CPU' or 'PVA' (all tag families)
+        image_qos_depth: 1 # Keep only the latest ZED image: the CUDA zero-copy transport can reuse the GPU memory of an image about 100 ms after it is published
+        camera_info_qos_depth: 1 # Same depth as the image queue
